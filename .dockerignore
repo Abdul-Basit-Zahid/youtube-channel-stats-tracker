@@ -1,0 +1,7 @@
+node_modules
+storage
+dist
+.git
+.idea
+.vscode
+test

@@ -1,0 +1,17 @@
+{
+  "name": "youtube-channel-stats-tracker",
+  "version": "0.1.0",
+  "description": "Extracts YouTube video upload frequency, titles, upload dates, views, and duration without requiring the paid official Google API.",
+  "type": "module",
+  "main": "src/main.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "apify": "^3.2.0"
+  }
+}

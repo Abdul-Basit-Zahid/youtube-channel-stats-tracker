@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "YouTube Channel Videos",
+  "properties": {
+    "videos": {
+      "type": "string",
+      "title": "Channel Videos",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    }
+  }
+}
