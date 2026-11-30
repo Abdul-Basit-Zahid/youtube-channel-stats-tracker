@@ -7,6 +7,9 @@ import { parseChannelIdentifier, scrapeChannelStats } from './tracker.js';
 
 await Actor.init();
 
+// Switched off on 30 Nov 2026. Do not remove this without a data source that permits the use.
+await Actor.fail("SWITCHED OFF: YouTube's terms restrict automated access without permission. No website is contacted and no results are charged.");
+
 try {
   const input = (await Actor.getInput()) || {};
   const {
@@ -36,14 +39,36 @@ try {
   console.log(`Starting tracking for ${uniqueInputs.length} YouTube channel(s)...`);
 
   let totalVideosTracked = 0;
+  const failures = [];
+
+  // Restart safety: a finished channel is not fetched or charged again.
+  const kvStore = await Actor.openKeyValueStore();
+  const stateKey = 'STATE_PROCESSED_CHANNELS';
+  const done = new Set((await kvStore.getValue(stateKey)) || []);
 
   for (let i = 0; i < uniqueInputs.length; i++) {
     const rawInput = uniqueInputs[i];
+    if (done.has(rawInput)) {
+      console.log(`Already finished: ${rawInput}`);
+      continue;
+    }
+
+    // The saved price is per channel, so check the spending limit before the channel.
+    try {
+      const left = Actor.getChargingManager().calculateMaxEventChargeCountWithinLimit('channel');
+      if (left < 1) {
+        console.warn('Reached maximum spending limit set by the user. Stopping.');
+        break;
+      }
+    } catch {
+      // Local, unpriced runs
+    }
+
     console.log(`\n[${i + 1}/${uniqueInputs.length}] Analyzing channel: ${rawInput}...`);
 
     const result = await scrapeChannelStats(rawInput);
 
-    if (result.success && result.channel) {
+    if (result.success && result.channel && result.videos?.length > 0) {
       const channel = result.channel;
       const videos = (result.videos || []).slice(0, maxVideos);
 
@@ -52,27 +77,6 @@ try {
       console.log(`  Pushing ${videos.length} video record(s) to dataset...`);
 
       for (const video of videos) {
-        // Budget guard: check if user has remaining limit for this event
-        try {
-          const chargingManager = Actor.getChargingManager();
-          if (chargingManager && typeof chargingManager.calculateMaxEventChargeCountWithinLimit === 'function') {
-            const canCharge = chargingManager.calculateMaxEventChargeCountWithinLimit('video-record');
-            if (canCharge < 1) {
-              console.warn('Reached maximum spending limit set by the user. Stopping further processing.');
-              break;
-            }
-          }
-        } catch {
-          // Ignored in local mode
-        }
-
-        // Charge per successfully extracted video record ($0.002)
-        try {
-          await Actor.charge({ eventName: 'video-record' });
-        } catch {
-          // Ignored if unpriced
-        }
-
         totalVideosTracked++;
 
         await Actor.pushData({
@@ -93,8 +97,18 @@ try {
           scrapedAt: new Date().toISOString(),
         });
       }
+
+      // One charge per channel, only after its real results were saved.
+      try {
+        await Actor.charge({ eventName: 'channel' });
+      } catch {
+        // Local, unpriced runs
+      }
+      done.add(rawInput);
+      await kvStore.setValue(stateKey, Array.from(done));
     } else {
-      console.warn(`✗ ${result.error || 'Failed to track channel'}`);
+      failures.push(`${rawInput}: ${result.error || 'no videos in the public feed'}`);
+      console.warn(`✗ ${failures[failures.length - 1]}`);
       await Actor.pushData({
         input: rawInput,
         success: false,

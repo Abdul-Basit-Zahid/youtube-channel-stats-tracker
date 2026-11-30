@@ -52,7 +52,7 @@ export async function resolveChannelId(identifier) {
   try {
     const res = await fetch(url, {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+        'User-Agent': 'Mozilla/5.0 (compatible; OpenWebCheck/2.0)',
         'Accept-Language': 'en-US,en;q=0.9',
       },
     });
@@ -108,10 +108,13 @@ export function parseRssXml(xml) {
   const channelIdMatch = xml.match(/<yt:channelId>(.*?)<\/yt:channelId>/i);
   const authorNameMatch = xml.match(/<author>[\s\S]*?<name>(.*?)<\/name>/i);
 
+  const rawId = channelIdMatch ? channelIdMatch[1].trim() : '';
+  const fullId = rawId && !(rawId.startsWith('UC') && rawId.length === 24) ? `UC${rawId}` : rawId;
+
   const channel = {
-    channelId: channelIdMatch ? channelIdMatch[1].trim() : '',
+    channelId: fullId,
     title: channelTitleMatch ? decodeXml(channelTitleMatch[1]) : (authorNameMatch ? decodeXml(authorNameMatch[1]) : 'YouTube Channel'),
-    channelUrl: channelIdMatch ? `https://www.youtube.com/channel/${channelIdMatch[1].trim()}` : '',
+    channelUrl: fullId ? `https://www.youtube.com/channel/${fullId}` : '',
   };
 
   const videos = [];
@@ -237,7 +240,7 @@ export async function scrapeChannelStats(channelUrlOrHandle) {
   try {
     const res = await fetch(rssUrl, {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+        'User-Agent': 'Mozilla/5.0 (compatible; OpenWebCheck/2.0)',
       },
     });
 

@@ -1,15 +1,15 @@
 {
-  "actorSpecification": 1,
-  "name": "youtube-channel-stats-tracker",
-  "title": "YouTube Channel Uploads & Video Frequency Tracker",
-  "description": "Extract YouTube channel video upload frequency, view metrics, publish dates, and video consistency without official Google API keys.",
-  "version": "0.1",
-  "meta": {
-    "templateId": "project_empty"
-  },
-  "dockerfile": "../Dockerfile",
-  "input": "./input_schema.json",
-  "minMemoryMbytes": 256,
-  "maxMemoryMbytes": 2048,
-  "output": "./output_schema.json"
+    "actorSpecification": 1,
+    "name": "youtube-channel-stats-tracker",
+    "title": "YouTube channel tool (switched off)",
+    "description": "Switched off. Returns no data. YouTube's terms restrict automated access without permission.",
+    "version": "0.1",
+    "meta": {
+        "templateId": "project_empty"
+    },
+    "dockerfile": "../Dockerfile",
+    "input": "./input_schema.json",
+    "minMemoryMbytes": 256,
+    "maxMemoryMbytes": 2048,
+    "output": "./output_schema.json"
 }

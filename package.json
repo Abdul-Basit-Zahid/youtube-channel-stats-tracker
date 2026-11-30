@@ -1,7 +1,7 @@
 {
   "name": "youtube-channel-stats-tracker",
   "version": "0.1.0",
-  "description": "Extracts YouTube video upload frequency, titles, upload dates, views, and duration without requiring the paid official Google API.",
+  "description": "Switched off. Returns no data. YouTube's terms restrict automated access without permission.",
   "type": "module",
   "main": "src/main.js",
   "engines": {

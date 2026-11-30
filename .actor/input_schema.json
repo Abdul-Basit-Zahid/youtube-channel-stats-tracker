@@ -1,27 +1,28 @@
 {
-  "title": "YouTube Channel Uploads & Frequency Tracker Input",
-  "type": "object",
-  "schemaVersion": 1,
-  "properties": {
-    "channelUrls": {
-      "title": "YouTube Channel URLs, Handles, or IDs",
-      "type": "array",
-      "description": "Enter channel handles (e.g. @mkbhd, @veritasium), full channel URLs, or raw channel IDs (e.g. UCBJycsmduvYEL83R_U4JriQ).",
-      "editor": "stringList",
-      "default": [
-        "https://www.youtube.com/@mkbhd"
-      ],
-      "prefill": [
-        "https://www.youtube.com/@mkbhd"
-      ]
+    "title": "YouTube channel tool (switched off)",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "channelUrls": {
+            "title": "Channel Urls",
+            "type": "array",
+            "description": "Not used while this Actor is switched off.",
+            "editor": "stringList",
+            "default": [
+                "https://www.youtube.com/@mkbhd"
+            ],
+            "prefill": [
+                "https://www.youtube.com/@mkbhd"
+            ]
+        },
+        "maxVideos": {
+            "title": "Max Videos",
+            "type": "integer",
+            "description": "Not used while this Actor is switched off.",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+        }
     },
-    "maxVideos": {
-      "title": "Maximum Videos Per Channel",
-      "type": "integer",
-      "description": "Safety limit for total videos extracted per channel.",
-      "default": 50,
-      "minimum": 1,
-      "maximum": 500
-    }
-  }
+    "description": "This Actor is switched off and returns no data."
 }
